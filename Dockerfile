@@ -7,7 +7,7 @@ COPY . /var/www/html
 
 RUN touch /var/www/html/.env \
     && chown -R nginx:nginx /var/www/html/storage /var/www/html/bootstrap/cache /var/www/html/.env \
-    && chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
+    && chmod -R 777 /var/www/html/storage /var/www/html/bootstrap/cache
 
 RUN npm ci && npm run build
 
@@ -17,6 +17,7 @@ ENV PHP_ERRORS_STDERR 1
 ENV RUN_SCRIPTS 1
 ENV REAL_IP_HEADER 1
 ENV LOG_CHANNEL stderr
+ENV LOG_LEVEL debug
 ENV COMPOSER_ALLOW_SUPERUSER 1
 
 CMD ["/start.sh"]
