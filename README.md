@@ -1,66 +1,107 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 組織図管理アプリ
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+社員の所属・役職を**履歴として管理**し、会社の組織図を表示するWebアプリです。
 
-## About Laravel
+## 開発者
+中村 蒼奈
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## デモ：
+※無料プランのため、初回アクセスは起動に、1分ほどかかります。データは再起動時に初期状態へ戻ります。
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| 権限 | メールアドレス | パスワード |
+|---|---|---|
+| 人事部（すべての操作） | hr@example.com | password |
+| 一般社員（閲覧と本人情報の編集） | staff@example.com | password |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## 制作背景
+現職では社員一覧がなく、各支店の入社予定者・退職予定者・産休などによる休職者を把握しづらい状況でした。社員を探すには、更新されていない古いPDFの組織図を1つずつ開いて名前を検索する必要があり、見つからなければ別のPDFを探し回っていました。
+この手間をなくし、誰がどこに所属し、今どのような状況かを一か所で確認できるようにしたいと考え、このアプリを作成しました。
 
-## Learning Laravel
+## 画面
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## 使用技術
+- Docker/Docker Compose(Laravel sail)
+- PHP:8.5.8/ Laravel:10.50.5/ MySQL/8.4.10
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## 主な機能
+**認証機能（Laravel Fortify / Policy）**
+- ログイン・ログアウト・ログイン状態保持
+- 人事部（HR）による新規社員・ログインアカウントの発行と全体管理
+- 一般社員による自己プロフィール（氏名・メールアドレス）の限定編集
+**社員一覧・複合検索**
+- 氏名（部分一致）、部署（`<datalist>` による候補絞り込み・部分一致）、役職、在籍ステータスでの複合検索
+- ステータス別の色分けバッジ表示（在籍 / 退職予定 / 休職中 / 産休中 / 退職済）
+- 検索条件を引き継いだCSVダウンロード
+**組織図（階層ツリー表示）**
+- 自己参照リレーションによる本社 ＞ 本部・支店 ＞ 課の階層構造表示
+- 全体組織図のCSV出力および部署単位のCSV出力
+**所属・役職の履歴管理**
+- 異動や昇進の履歴（開始日・終了日・変更理由）の蓄積と兼務への対応
+**帳票風CSV出力**
+- ExcelやNumbersで文字化けしないBOM付きUTF-8形式
+- 1行目に帳票タイトル（社員一覧 / 部署名 / 組織図）と出力日時を自動記載
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## 設計で工夫した点
+### 1. 認証（`users`）と人事データ（`employees`）のテーブル分離
+ログイン権限と人事データのライフサイクルが異なるため、テーブルを分離しました。
+- **退職者や未ログイン役員への対応**：退職者は即座にログインを停止しつつ、人事データとしては「退職済」の状態で過去の組織図に残せます。また、システムにログインしない役員等も管理できるよう、`user_id` を任意項目（nullable）としました。
 
-## Laravel Sponsors
+### 2. 中間テーブル（履歴テーブル）の独立による過去追跡と兼務対応
+部署の履歴（`department_histories`）と役職の履歴（`employee_position`）を独立させ、それぞれに開始日・終了日を持たせました。
+- **履歴の蓄積**：異動や昇進時にデータを上書きせず履歴として積み上げることで、過去の経歴追跡を可能にしました。
+- **兼務への対応**：複数の部署や役職を同時に兼務している社員（終了日が `null` のレコードが複数ある状態）も自然に表現できます。
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### 3. 自己参照リレーションによる柔軟な組織階層（`departments`）
+部署マスタに自身のIDを参照する `parent_id` を持たせることで、固定的な「部・課」の2階層にとどまらず、本社 ＞ 本部・支店 ＞ 課といった多階層の組織構造や組織改編に柔軟に対応できる設計にしました。
 
-### Premium Partners
+### 4. 主キーへの ULID 採用と Enum による型安全な状態管理
+- **ULID の採用**：従業員情報を扱うため、URLのID連番から他の社員データや総社員数を推測されるリスクを防ぐセキュリティ面と、タイムスタンプを含むためインデックス効率が落ちにくい検索パフォーマンス面を両立しました。
+- **Enum の活用**：在籍・退職予定・休職中・産休中・退職済といった5つのステータスを PHP の `Enum` で管理し、文字列の打ち間違い防止とバッジ表示色の集約を行いました。
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+### 5. 実務を想定したロール別権限管理（Policy）とパフォーマンス意識
+- **権限の切り分け**：新規アカウント発行や他社員の異動・昇進登録は人事部（`HR`）のみに制限し、一般社員は自身のプロフィール（氏名・メールアドレス）のみ編集できるよう `Policy` で制御しました。
+- **N+1問題の解消**：組織図の階層描画やCSV出力において、一括読み込み（Eager Loading）とメモリ上でグループ化する設計を採り、クエリ発行数を最小限に抑えました。
 
-## Contributing
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## ローカルでの起動方法
+Docker が必要です。
 
-## Code of Conduct
+## 環境構築手順（ローカル起動方法）
+```bash
+# 1. リポジトリのクローン
+git clone https://github.com/ainasan0321/org-chart-app.git
+cd org-chart-app
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+# 2. 環境変数ファイルの作成
+cp .env.example .env
 
-## Security Vulnerabilities
+# 3. Composerパッケージのインストール（Docker経由）
+docker run --rm \
+    -u "$(id -u):$(id -g)" \
+    -v "$(pwd):/var/www/html" \
+    -w /var/www/html \
+    laravelsail/php82-composer:latest \
+    composer install --ignore-platform-reqs
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+# 4. Laravel Sail コンテナの起動
+./vendor/bin/sail up -d
 
-## License
+# 5. アプリケーションキーの生成
+./vendor/bin/sail artisan key:generate
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+# 6. マイグレーションとデモデータの投入
+./vendor/bin/sail artisan migrate:fresh --seed
+
+# 7. フロントエンドのビルド
+./vendor/bin/sail npm install
+./vendor/bin/sail npm run build
+```
+起動後、ブラウザで `http://localhost/login` にアクセスしてください。
+
+## テストの実行
+Featureテストを実装し、テストカバレッジ **60.3%** を達成しています。
+
+```bash
+./vendor/bin/sail artisan test
+./vendor/bin/sail artisan test --coverage --min=60
+```
