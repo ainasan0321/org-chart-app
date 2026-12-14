@@ -29,6 +29,7 @@
 - 一般ユーザーの権限付社員一覧
 <img width="1458" height="728" alt="スクリーンショット 2026-12-15 7 21 09" src="https://github.com/user-attachments/assets/c6b90f79-cd58-4c14-9932-f07fdcf7dee5" />
 
+
 ## 使用技術
 - Docker/Docker Compose(Laravel sail)
 - PHP:8.5.8/ Laravel:10.50.5/ MySQL/8.4.10
