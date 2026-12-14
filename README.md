@@ -17,7 +17,17 @@
 現職では社員一覧がなく、各支店の退職予定者・産休などによる人事関連を把握しづらい状況でした。社員を探すには、更新されていない古いPDFの組織図を1つずつ開いて名前を検索する必要があり、見つからなければ別のPDFを探し回っていました。
 この手間をなくし、誰がどこに所属し、今どのような状況かを一か所で確認できるようにしたいと考え、このアプリを作成しました。
 
-## 画面
+## 画面・動画
+- 部署一覧
+<img width="1433" height="898" alt="スクリーンショット 2026-12-15 7 27 36" src="https://github.com/user-attachments/assets/f2ff3ba9-604e-4520-b604-a32b9889513e" />
+<img width="1031" height="910" alt="スクリーンショット 2026-12-15 7 28 17" src="https://github.com/user-attachments/assets/3fe4a820-b656-4b76-bd60-1209cc8c5a80" />
+
+
+- 人事部の社員一覧
+<img width="1457" height="904" alt="スクリーンショット 2026-12-14 22 55 43" src="https://github.com/user-attachments/assets/d48ccd88-f355-4797-9cb6-bad442987fb5" />
+
+- 一般ユーザーの権限付社員一覧
+<img width="1458" height="728" alt="スクリーンショット 2026-12-15 7 21 09" src="https://github.com/user-attachments/assets/c6b90f79-cd58-4c14-9932-f07fdcf7dee5" />
 
 ## 使用技術
 - Docker/Docker Compose(Laravel sail)
