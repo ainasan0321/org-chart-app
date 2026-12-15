@@ -15,4 +15,4 @@ RUN npm ci && npm run build
 
 RUN chmod -R 777 storage bootstrap/cache
 
-CMD php artisan package:discover --ansi && php artisan config:clear && php artisan migrate:fresh --force --seed && php artisan serve --host=0.0.0.0 --port=${PORT:-8080}
+CMD sh -c "(php artisan package:discover --ansi && php artisan config:clear && php artisan migrate:fresh --force --seed) & php artisan serve --host=0.0.0.0 --port=${PORT:-10000}"
