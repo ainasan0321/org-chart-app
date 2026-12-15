@@ -131,7 +131,7 @@ class EmployeeSeeder extends Seeder
 
         $employee = Employee::create([
             'employee_code' => sprintf('E%04d', $this->number),
-            'name' => fake()->name(),
+            'name' => fake('ja_JP')->name(),
             'email' => fake()->unique()->safeEmail(),
             'status' => EmployeeStatus::Active,
             'joined_at' => $joinedAt,
