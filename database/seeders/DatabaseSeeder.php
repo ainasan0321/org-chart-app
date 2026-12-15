@@ -12,6 +12,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        if (\App\Models\User::exists() || \App\Models\Department::exists()) {
+            return;
+        }
+        
         $this->call([
             DepartmentSeeder::class,
             PositionSeeder::class,
