@@ -10,7 +10,7 @@ WORKDIR /var/www/html
 COPY . .
 
 ENV COMPOSER_ALLOW_SUPERUSER=1
-RUN composer install --no-dev --optimize-autoloader --no-interaction --ignore-platform-reqs --no-scripts
+RUN composer install --optimize-autoloader --no-interaction --ignore-platform-reqs --no-scripts
 RUN npm ci && npm run build
 
 RUN chmod -R 777 storage bootstrap/cache
