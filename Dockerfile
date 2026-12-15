@@ -1,21 +1,18 @@
-FROM richarvey/nginx-php-fpm:3.1.6
+FROM php:8.5-cli
 
-RUN apk add --no-cache nodejs npm postgresql-dev \
-    && docker-php-ext-install pdo_pgsql
+RUN apt-get update && apt-get install -y \
+    git unzip libpq-dev nodejs npm \
+    && docker-php-ext-install pdo pdo_pgsql
 
-COPY . /var/www/html
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
-RUN touch /var/www/html/.env \
-    && npm ci && npm run build
+WORKDIR /var/www/html
+COPY . .
 
-ENV SKIP_COMPOSER 1
-ENV WEBROOT /var/www/html/public
-ENV PHP_ERRORS_STDERR 1
-ENV RUN_SCRIPTS 1
-ENV REAL_IP_HEADER 1
-ENV LOG_CHANNEL stderr
-ENV LOG_LEVEL debug
-ENV COMPOSER_ALLOW_SUPERUSER 1
+ENV COMPOSER_ALLOW_SUPERUSER=1
+RUN composer install --no-dev --optimize-autoloader --no-interaction --ignore-platform-reqs
+RUN npm ci && npm run build
 
-# コンテナ起動時に毎回権限を777にし、キャッシュを消してからサーバーを起動する
-CMD ["sh", "-c", "mkdir -p /var/www/html/storage/logs /var/www/html/storage/framework/sessions /var/www/html/storage/framework/views /var/www/html/storage/framework/cache && chmod -R 777 /var/www/html/storage /var/www/html/bootstrap/cache && php artisan config:clear && /start.sh"]
+RUN chmod -R 777 storage bootstrap/cache
+
+CMD php artisan config:clear && php artisan migrate --force && php artisan db:seed --force && php artisan serve --host=0.0.0.0 --port=${PORT:-8080}
