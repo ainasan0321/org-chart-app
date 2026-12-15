@@ -6,6 +6,8 @@
 中村 蒼奈
 
 ## デモ：
+- **公開URL**: https://org-chart-app-1hgw.onrender.com
+- **ログイン画面URL**: https://org-chart-app-1hgw.onrender.com/login
 ※無料プランのため、初回アクセスは起動に、1分ほどかかります。データは再起動時に初期状態へ戻ります。
 
 | 権限 | メールアドレス | パスワード |
